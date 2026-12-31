@@ -3,3 +3,4 @@ self.addEventListener('push', e => {
   e.waitUntil(self.registration.showNotification(d.title, { body: d.body, icon: 'icon192.png' }));
 });
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(clients.openWindow('./')); });
+self.addEventListener('fetch', () => {});

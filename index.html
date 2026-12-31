@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Exam Dashboard 2027</title>
+<meta name="claude:search" content="A dashboard of 2027 engineering entrance exam deadlines and dates with countdowns, a daily motivational line, practice paper links and an applied checklist. An exam planner for aspirants.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon192.png">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#17203a;--mut:#5d6785;--acc:#2f4bd8;--hot:#c2410c;box-sizing:border-box;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1424;--card:#1a2138;--ink:#eef1fa;--mut:#a3adcb;--acc:#93a5ff;--hot:#ffa366}}
+:root[data-theme=dark]{--bg:#0f1424;--card:#1a2138;--ink:#eef1fa;--mut:#a3adcb;--acc:#93a5ff;--hot:#ffa366}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px}
+.c{background:var(--card);border-radius:12px;padding:14px;margin:10px 0}summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.d{color:var(--hot);font-weight:700;white-space:nowrap}small{color:var(--mut)}a{color:var(--acc);display:inline-block;margin:6px 14px 0 0}q{font-size:18px}
+</style></head><body><main>
+<h1>Exam Dashboard 2027</h1>
+<div class="c"><button id="on">Turn on notifications</button> <small id="msg">On iPhone, first use Share → Add to Home Screen and open the app from there.</small><textarea id="sub" hidden readonly rows="6" style="width:100%"></textarea></div>
+<div class="c"><small>Today’s motivation</small><br><q id="q"></q></div>
+<div class="c" id="next"></div><div id="list"></div>
+<small>Dates as researched on 31 Dec 2026. (?) means unconfirmed. Check official sites before applying.</small>
+</main><script>
+const Q=["Small steps every day beat one giant leap someday.","Your only rival today is yesterday’s you.","A wrong answer in practice is a mark saved in the exam.","Start before you feel ready.","Revise what scares you first.","Consistency is quieter than talent and goes further.","Rest is part of the plan, not a break from it.","One focused hour beats three distracted ones.","A low mock score is a map, not a verdict.","Finish today’s page. Tomorrow has its own.","You don’t need a perfect day to make progress.","Ask the doubt now; it gets heavier later.","Calm is a skill, and you can practise it.","Keep going. Understanding often arrives late."];
+// name, deadline, exam, official site, papers link
+const E=[
+["JEE Main S1","","2027-01-20","https://jeemain.nta.nic.in"],
+["JEE Main S2","2027-02-03","2027-04-02","https://jeemain.nta.nic.in"],
+["JEE Advanced","","2027-05-23","https://jeeadv.ac.in","https://jeeadv.ac.in/archive.html"],
+["BITSAT S1","2027-03-23","2027-04-20","https://admissions.bits-pilani.ac.in"],
+["BITSAT S2","2027-05-03","2027-05-27","https://admissions.bits-pilani.ac.in"],
+["VITEEE","2027-03-31","2027-04-27","https://viteee.vit.ac.in"],
+["Amrita AEEE","2027-04-15?","2027-04-15","https://aeee.amrita.edu"],
+["CUET UG","","","https://cuet.nta.nic.in"],
+["SASTRA (no entrance test)","2027-01-30?","","https://www.sastra.edu"],
+["MET Phase 1","2027-03-15","2027-04-14","https://manipal.edu"],
+["MET Phase 2","","2027-05-15","https://manipal.edu"],
+["SRMJEEE Phase 1","2027-04-02","2027-04-17","https://applications.srmist.edu.in/btech"],
+["SRMJEEE Phase 2","2027-06-04","2027-06-19","https://applications.srmist.edu.in/btech"],
+["COMEDK","","2027-05-08","https://www.comedk.org"],
+["SNUCEE (first test day; later days to 2 May)","2027-03-28","2027-04-10","https://www.snuchennai.edu.in"],
+["KCET","2027-02-10","2027-04-16","https://cetonline.karnataka.gov.in"],
+["PES University (no own test; June, day not set)","2027-06-01?","","https://admissions.pes.edu"]];
+const now=new Date(),t=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+const left=s=>s?Math.round((Date.parse(s.slice(0,10))-t)/864e5):null;
+const show=s=>s?new Date(s.slice(0,10)).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})+(s.endsWith("?")?" (?)":""):"Not announced / not applicable";
+document.getElementById("q").textContent=Q[Math.floor(t/864e5)%Q.length];
+let done={};try{done=JSON.parse(localStorage.getItem("done"))||{}}catch(e){}
+const soon=e=>{const a=[["apply",left(e[1])],["exam",left(e[2])]].filter(x=>x[1]!=null&&x[1]>=0&&!(x[0]=="apply"&&done[e[0]]));a.sort((x,y)=>x[1]-y[1]);return a[0]};
+function draw(){
+const s=[...E].sort((a,b)=>(soon(a)?.[1]??1e9)-(soon(b)?.[1]??1e9));
+document.getElementById("next").innerHTML="<b>Coming up in 45 days</b><br>"+(s.filter(e=>soon(e)?.[1]<=45).map(e=>`${e[0]}: ${soon(e)[0]} in <span class=d>${soon(e)[1]} days</span>`).join("<br>")||"Nothing due.");
+const L=document.getElementById("list");L.innerHTML="";
+for(const e of s){const n=soon(e),d=document.createElement("details");d.className="c";
+const search="https://www.google.com/search?q="+encodeURIComponent(e[0].split(" (")[0].replace(/ (S\d|Phase \d)$/,"")+" latest sample paper previous year question paper");
+d.innerHTML=`<summary><b>${e[0]}</b><span class=d>${n?n[1]+"d to "+n[0]:""}</span></summary>Apply by: ${show(e[1])}<br>Exam starts: ${show(e[2])}<br><label><input type=checkbox ${done[e[0]]?"checked":""}> I have applied</label><br><a target=_blank rel=noopener href="${e[4]||search}">${e[4]?"Past papers (official)":"Search sample papers"}</a><a target=_blank rel=noopener href="${e[3]}">Official site</a>`;
+d.querySelector("input").onchange=v=>{done[e[0]]=v.target.checked;try{localStorage.setItem("done",JSON.stringify(done))}catch(x){}draw()};
+L.append(d)}}
+draw();
+</script><script>
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+document.getElementById("on").onclick=async()=>{const m=document.getElementById("msg");try{
+if(await Notification.requestPermission()!=="granted"){m.textContent="Notifications are blocked. Allow them in settings.";return}
+const r=await navigator.serviceWorker.ready;
+const s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:"BNWM_qCA-MlyBu3HbsGpaIWzCUHMXTTtfmkieJswGiF5eUj5-jg_Qcu6IM5TcOGzufAwpSA6ncUVJc9U4SY6ab0"});
+const b=document.getElementById("sub");b.hidden=false;b.value=JSON.stringify(s);b.select();
+m.textContent="Copy all of this text into the SUBSCRIPTIONS secret."}catch(e){m.textContent="This browser could not subscribe: "+e.message}};
+</script></body></html>
